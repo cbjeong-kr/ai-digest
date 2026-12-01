@@ -6,3 +6,7 @@ data/
 output/
 .env
 logs/
+
+# personal: feedback inbox and learned preferences (created on first run)
+feedback.md
+memory/
