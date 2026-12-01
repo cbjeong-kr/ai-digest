@@ -1,0 +1,167 @@
+# AI Digest 소스 설정
+# group: company(기업 블로그, 우선순위 높음) | community(개발 커뮤니티·트렌딩)
+# type: rss | sitemap | github_trending | github_search | hf_models | hf_spaces | hf_papers | hackernews | reddit
+# limit: 소스당 최대 항목 수 / enabled: false 로 끄기
+# keywords: true 이면 AI 관련 키워드가 제목·본문에 있는 항목만 남김
+
+# weight: 출처 가중치 0~1 (생략 시 기업 0.7, 커뮤니티 0.6)
+
+settings:
+  max_lookback_days: 7        # 마지막 실행이 오래됐어도 최대 이 기간까지만
+  default_lookback_days: 1    # 첫 실행 시 기간
+  max_items_total: 80         # 1차 요약할 최대 항목 수 (기업 블로그 우선)
+  summary_model: sonnet       # claude -p --model 값
+  summary_batch_size: 25
+  retention_days: 7           # 이 기간이 지난 output/*.md 와 logs/*.log 는 실행 때 자동 삭제
+  top_n: 10                   # 리포트에 싣는 화제 뉴스 개수
+  detailed_top: 3             # 이 순위까지는 자세히 (3줄 요약 + 화제 이유 + 링크)
+  trend_count: 5              # 기술 트렌드 최대 개수
+  candidate_pool: 40          # 편집장 패스에 넘기는 후보 수 (예비 점수 상위)
+  score_weights:              # 예비점수 = impact×영향도 + buzz×화제성 + source×출처가중치
+    impact: 0.5
+    buzz: 0.3
+    source: 0.2
+  agent:                      # 에이전트 단계 (웹 취재·사실 확인). 실패하면 편집장 패스 → 점수 순으로 대체
+    enabled: true
+    research_top: 3           # 심층 취재할 상위 뉴스 수
+    time_limit_min: 15        # 에이전트 실행 제한 시간
+    max_budget_usd: 5         # 1회 실행 비용 상한 (claude --max-budget-usd)
+
+sources:
+  # ── 기업 블로그 ─────────────────────────────────────────────
+  - id: anthropic
+    name: Anthropic
+    group: company
+    weight: 1.0
+    type: sitemap
+    url: https://www.anthropic.com/sitemap.xml
+    path_pattern: "/(news|research|engineering)/[^/]+$"
+    exclude_pattern: "/news/(announcements|product|policy|societal-impacts)$"
+    limit: 10
+
+  - id: openai
+    name: OpenAI
+    group: company
+    weight: 1.0
+    type: rss
+    url: https://openai.com/news/rss.xml
+    limit: 10
+
+  - id: google_ai
+    name: Google AI Blog
+    group: company
+    weight: 1.0
+    type: rss
+    url: https://blog.google/technology/ai/rss/
+    limit: 8
+
+  - id: deepmind
+    name: Google DeepMind
+    group: company
+    weight: 1.0
+    type: rss
+    url: https://deepmind.google/blog/rss.xml
+    limit: 8
+
+  - id: google_research
+    name: Google Research
+    group: company
+    type: rss
+    url: https://research.google/blog/rss/
+    limit: 6
+
+  - id: nvidia
+    name: NVIDIA Blog
+    group: company
+    type: rss
+    url: https://blogs.nvidia.com/feed/
+    keywords: true
+    limit: 6
+
+  - id: nvidia_dev
+    name: NVIDIA Developer
+    group: company
+    type: rss
+    url: https://developer.nvidia.com/blog/feed
+    limit: 6
+
+  - id: microsoft_research
+    name: Microsoft Research
+    group: company
+    type: rss
+    url: https://www.microsoft.com/en-us/research/feed/
+    limit: 5
+
+  - id: meta
+    name: Meta
+    group: company
+    type: rss
+    url: https://about.fb.com/news/feed/
+    keywords: true
+    limit: 5
+
+  - id: mistral
+    name: Mistral AI
+    group: company
+    type: rss
+    url: https://mistral.ai/rss.xml
+    limit: 5
+
+  - id: hf_blog
+    name: Hugging Face Blog
+    group: company
+    type: rss
+    url: https://huggingface.co/blog/feed.xml
+    limit: 6
+
+  # ── 개발 커뮤니티 ───────────────────────────────────────────
+  - id: github_trending
+    name: GitHub Trending
+    group: community
+    type: github_trending
+    url: https://github.com/trending?since=daily
+    keywords: true
+    limit: 10
+
+  - id: github_new
+    name: GitHub 신규 AI 저장소
+    group: community
+    type: github_search
+    topics: [llm, ai-agents, generative-ai, large-language-models, mcp]
+    min_stars: 100
+    limit: 8
+
+  - id: hf_models
+    name: HF 트렌딩 모델
+    group: community
+    type: hf_models
+    limit: 8
+
+  - id: hf_spaces
+    name: HF 트렌딩 Spaces
+    group: community
+    type: hf_spaces
+    limit: 5
+
+  - id: hf_papers
+    name: HF Daily Papers
+    group: community
+    type: hf_papers
+    limit: 8
+
+  - id: hackernews
+    name: Hacker News
+    group: community
+    type: hackernews
+    min_points: 100
+    keywords: true
+    limit: 10
+
+  # Reddit은 비인증 접근을 차단 → REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET 환경변수 필요 (README 참고)
+  - id: reddit
+    name: Reddit
+    group: community
+    type: reddit
+    subreddits: [LocalLLaMA, MachineLearning]
+    min_score: 50
+    limit: 10
